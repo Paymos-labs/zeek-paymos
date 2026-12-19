@@ -1,0 +1,8 @@
+*.log
+*.pcap
+*.tmp
+*.swp
+.DS_Store
+testing/.tmp/
+__pycache__/
+*.pyc

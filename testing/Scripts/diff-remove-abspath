@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Replace absolute paths with normalized basename markers.
+
+if [ "$(uname)" = "Linux" ]; then
+    sed="sed -r"
+else
+    sed="sed -E"
+fi
+
+$sed 's#/+#/#g' | \
+$sed 's#/([^	 :/]{1,}/){1,}([^	 :/]{1,})#<...>/\2#g'

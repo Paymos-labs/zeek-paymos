@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  btest:
+    name: Zeek BTest (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - zeek/zeek:6.0
+          - zeek/zeek:7.0
+          - zeek/zeek:latest
+    container:
+      image: ${{ matrix.image }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Print Zeek toolchain versions
+        run: |
+          zeek --version
+          btest --version
+          zkg --version
+
+      - name: Ensure test helper scripts are executable
+        run: chmod +x testing/Scripts/get-zeek-env testing/Scripts/canonifier testing/Scripts/diff-remove-timestamps testing/Scripts/diff-remove-abspath testing/Scripts/make-http-pcap.py
+
+      - name: Syntax-check package scripts
+        run: zeek -a ./scripts
+
+      - name: Run BTest suite
+        run: cd testing && btest -c btest.cfg -d
+
+      - name: Validate package via zkg test
+        run: |
+          zkg autoconfig --force
+          zkg test "$PWD"

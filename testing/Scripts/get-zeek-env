@@ -1,0 +1,34 @@
+#!/bin/sh
+# BTest helper for resolving Zeek environment variables.
+
+base=$(dirname "$0")
+zeek_dist=$(cat "${base}/../../build/CMakeCache.txt" 2>/dev/null | grep ZEEK_DIST | cut -d = -f 2)
+
+if [ -n "${zeek_dist}" ]; then
+    if [ "$1" = "zeekpath" ]; then
+        "${zeek_dist}/build/zeek-path-dev"
+    elif [ "$1" = "zeek_plugin_path" ]; then
+        ( cd "${base}/../.." && pwd )
+    elif [ "$1" = "path" ]; then
+        echo "${zeek_dist}/build/src:${zeek_dist}/aux/btest:${base}/:${zeek_dist}/aux/zeek-cut:${PATH}"
+    else
+        echo "usage: $(basename "$0") <var>" >&2
+        exit 1
+    fi
+else
+    if ! command -v zeek-config >/dev/null 2>&1; then
+        echo "zeek-config not found" >&2
+        exit 1
+    fi
+
+    if [ "$1" = "zeekpath" ]; then
+        zeek-config --zeekpath
+    elif [ "$1" = "zeek_plugin_path" ]; then
+        echo "$(cd "${base}/../.." && pwd):$(zeek-config --plugin_dir)"
+    elif [ "$1" = "path" ]; then
+        echo "${PATH}"
+    else
+        echo "usage: $(basename "$0") <var>" >&2
+        exit 1
+    fi
+fi

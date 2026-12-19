@@ -1,0 +1,8 @@
+[package]
+script_dir = scripts
+version = 1.0.0
+summary = Passive Paymos Merchant API v1 and webhook security monitor for Zeek
+description = Passively monitors Paymos Merchant API v1 and merchant webhook HTTP traffic in Zeek, logging structured security telemetry to paymos.log and raising Notice alerts for plaintext API traffic, legacy webhook headers, malformed or replayed X-Webhook-Signature headers, credential leaks (with mandatory pre-truncation redaction), API authentication/route hygiene violations, and RFC 9457 error response hygiene issues.
+tags = paymos, payments, crypto-payments, webhooks, security, hmac, http
+depends = zeek >=6.0.0
+test_command = cd testing && btest -c btest.cfg
