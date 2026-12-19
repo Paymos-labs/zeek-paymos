@@ -40,7 +40,7 @@ jobs:
       - name: Validate package via zkg test
         run: |
           git config --global --add safe.directory "$PWD"
-          rm -rf testing/.tmp
-          git checkout -- testing/Scripts/ 2>/dev/null || true
+          git clean -fdx
+          git checkout -- .
           zkg autoconfig --force
           zkg test "$PWD"
